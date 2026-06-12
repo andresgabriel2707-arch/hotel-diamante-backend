@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Pruebas CRUD - Hotel Diamante</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f9; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; font-weight: bold; }
+        .post { background: #28a745; color: white; border: none; }
+        .get { background: #007bff; color: white; border: none; }
+        .put { background: #ffc107; border: none; }
+        .delete { background: #dc3545; color: white; border: none; }
+        pre { background: #333; color: #0f0; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+
+    <h2>🛠️ Consola de Pruebas Backend (Cabañas)</h2>
+    <p>Haz clic en los botones para disparar las peticiones a Tomcat.</p>
+
+    <button class="post" onclick="probarInsertar()">1. Crear Cabaña (POST)</button>
+    <button class="get" onclick="probarConsultar()">2. Consultar Cabañas (GET)</button>
+    <button class="put" onclick="probarActualizar()">3. Actualizar Cabaña (PUT)</button>
+    <button class="delete" onclick="probarEliminar()">4. Eliminar Cabaña (DELETE)</button>
+
+    <h3>Respuesta del Servidor Java:</h3>
+    <pre id="pantalla">Esperando acción...</pre>
+
+    <script>
+        const API_URL = 'http://localhost:8080/hotel-diamante-backend/api/cabanas';
+        const pantalla = document.getElementById('pantalla');
+
+        function imprimirRespuesta(data) {
+            pantalla.innerText = JSON.stringify(data, null, 4);
+        }
+
+        // 1. INSERTAR (POST)
+        async function probarInsertar() {
+            pantalla.innerText = "Enviando POST...";
+            const nuevaCabana = {
+                nombre: "Cabaña de Prueba API",
+                tipo: "Lujo", 
+                estado: "Disponible",
+                precio: 250000,
+                capacidad: 2,
+                descripcion: "Esta es una cabaña creada desde el panel de pruebas."
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nuevaCabana)
+                });
+                const data = await response.json();
+                imprimirRespuesta(data);
+            } catch (e) { pantalla.innerText = "Error: " + e; }
+        }
+
+        // 2. CONSULTAR (GET)
+        async function probarConsultar() {
+            pantalla.innerText = "Enviando GET...";
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                imprimirRespuesta(data);
+            } catch (e) { pantalla.innerText = "Error: " + e; }
+        }
+
+        // 3. ACTUALIZAR (PUT)
+        async function probarActualizar() {
+            const idEditar = prompt("Ingresa el ID de la cabaña que quieres actualizar:");
+            if (!idEditar) return;
+
+            pantalla.innerText = "Enviando PUT...";
+            const cabanaEditada = {
+                id: parseInt(idEditar),
+                nombre: "Cabaña Actualizada Mágicamente",
+                tipo: "Familiar",
+                estado: "Mantenimiento",
+                precio: 999000,
+                capacidad: 8,
+                descripcion: "El precio, estado y nombre fueron editados por la API."
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cabanaEditada)
+                });
+                const data = await response.json();
+                imprimirRespuesta(data);
+            } catch (e) { pantalla.innerText = "Error: " + e; }
+        }
+
+        // 4. ELIMINAR (DELETE)
+        async function probarEliminar() {
+            const idEliminar = prompt("Ingresa el ID exacto de la cabaña a borrar (¡Cuidado, no hay vuelta atrás!):");
+            if (!idEliminar) return;
+
+            pantalla.innerText = "Enviando DELETE...";
+            try {
+                const response = await fetch(API_URL + "?id=" + idEliminar, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                imprimirRespuesta(data);
+            } catch (e) { pantalla.innerText = "Error: " + e; }
+        }
+    </script>
+</body>
+</html>
